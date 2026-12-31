@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "id": "mp-ttd-link-toolbox",
+  "name": "MP-TTD联动工具箱",
+  "version": "2.4.22",
+  "description": "与 MpTtdLink 成对的 TTD 端工具箱：补搜缺集、Re0 解锁门控、栖影对账、115 分享 STRM 台账与日报。",
+  "author": "TheOne-668",
+  "timeout": 900,
+  "ui": {
+    "layout": "stack",
+    "width": "wide",
+    "components": [
+      {
+        "type": "text",
+        "text": "执行时限：默认 900 秒足够；「不限时执行」默认不用勾选，仅任务预计超过 15 分钟才考虑勾选，勾选后任务卡住将无超时保护。",
+        "style": {
+          "tone": "muted",
+          "size": "small"
+        }
+      },
+      {
+        "type": "tabs",
+        "children": [
+          {
+            "type": "group",
+            "label": "常用",
+            "children": [
+              {
+                "type": "grid",
+                "columns": 2,
+                "children": [
+                  {
+                    "type": "field",
+                    "name": "action_common"
+                  },
+                  {
+                    "type": "field",
+                    "name": "max_items"
+                  },
+                  {
+                    "type": "field",
+                    "name": "tmdb_ids"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "高级",
+            "children": [
+              {
+                "type": "grid",
+                "columns": 2,
+                "children": [
+                  {
+                    "type": "field",
+                    "name": "action"
+                  },
+                  {
+                    "type": "field",
+                    "name": "target_provider"
+                  },
+                  {
+                    "type": "field",
+                    "name": "max_points"
+                  },
+                  {
+                    "type": "field",
+                    "name": "sources_override"
+                  },
+                  {
+                    "type": "field",
+                    "name": "re0_gate_enabled"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "令牌与地址（只读·MP 同步）",
+            "children": [
+              {
+                "type": "grid",
+                "columns": 2,
+                "children": [
+                  {
+                    "type": "field",
+                    "name": "ttd_token"
+                  },
+                  {
+                    "type": "field",
+                    "name": "mp_token"
+                  },
+                  {
+                    "type": "field",
+                    "name": "ttd_base_url"
+                  },
+                  {
+                    "type": "field",
+                    "name": "mp_base_url"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "使用说明",
+            "children": [
+              {
+                "type": "alert",
+                "text": "ttd-toolbox（MP-TTD联动工具箱）与 MoviePilot 侧 MpTtdLink 插件（MP-TTD联动）成对使用。\n1. 配置同步：未同步/未配置时请到 MoviePilot 的 MpTtdLink 插件（MP-TTD联动）配置页填写，配置将自动同步到此处；本页地址/令牌只读展示、修改无效。已同步时运行「同步配置」可看同步时间与连通状态；同步失效请回 MP 侧检查 MpTtdLink 插件（MP-TTD联动）配置与同步开关。\n2. 执行动作：常用页默认选「补搜缺集」，手动点运行即补搜；「同步配置」只看同步状态；「Re0 解锁」手动跑一轮 gate（解锁门控）。TTD 订阅已切为纯搜索发现池（默认停用自动转存），只对账/检查到期/自检在高级页「高级动作」里，默认不执行。\n3. 定时计划：每条计划用各自独立参数直达对应动作，修改本页表单不影响定时任务，计划不用改。\n4. 积分上限分两个：高级页「补搜新建订阅单条最高积分」只管补搜建订阅；Re0 解锁阈值跟随 TTD 设置「REO 频道积分阈值」（TTD 设置项原名，REO 为原名拼写，最高 10 分），每日总上限由 MP 统一预算实时门控。\n5. Re0 监控说明：Re0 频道由本插件 gate（解锁门控）独占监控，请不要打开 TTD 内置 Re0 监控开关（ENV_115_HDHIVE_TGMONITOR_SWITCH）。若内置开关被打开，插件看门狗会在 gate 每轮运行时自动关回并通知。\n6. gate（解锁门控）判断顺序（v2.4.1 接入 MP 统一认领账本）：\n　① 拉新帖提取链接\n　② 认剧（未订阅不认；暂停(S) 同时阻断免费与付费转存）\n　③ 判免费/付费：积分未知默认按 0 分/免费尝试，并强制服务端 max_points=0 硬顶防误扣（可在 MP 侧关闭）\n　④ 免费/0 分先查已有同集（全部已有且不优于已有版跳过），有缺集经 MP 统一认领账本防重后转存\n　⑤ 付费仅在追(R)+没资源+没下载+没转存中+最先到才解锁（待定(P)/暂停(S) 不付费）\n　⑥ 统一预算与单条上限（单条 ≤10 / 每日统一预算 / 积压保护）\n　⑦ 转存确认实扣记账与整理\n7. 115 分享 STRM 批次台账（v2.4.2）：高级动作「分享台账」或每 10 分钟定时计划运行；触发前快照源目录清单与 115 原始返回（脱敏、不存分享码），每批对账扫描/生成/整理，异常备注分享影视库是否已有 STRM 版，只有 115 原始提示明确违规才标违规；每日合并报告，违规且库里没有与差额对不平即时报警，台账保留 90 天。",
+                "style": {
+                  "tone": "warning"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "action_common",
+      "label": "执行动作",
+      "type": "select",
+      "default": "backfill",
+      "options": [
+        {
+          "label": "补搜缺集：建缺失订阅再逐集搜索（默认）",
+          "value": "backfill"
+        },
+        {
+          "label": "同步配置：从 MP 拉取（只读展示状态）",
+          "value": "sync_config"
+        },
+        {
+          "label": "Re0 解锁：手动跑一轮 gate（解锁门控）",
+          "value": "re0_gate"
+        }
+      ],
+      "help": "默认选「补搜缺集」，手动点运行即补搜（仅建订阅和搜候选，不自动扣分转存）。「同步配置」只看同步时间与连通状态；「Re0 解锁」手动跑一轮 gate（解锁门控）。只对账/检查到期/自检两项在高级页。定时计划各自独立参数，不受本页选择影响、不用改。"
+    },
+    {
+      "name": "action",
+      "label": "高级动作（默认不执行）",
+      "type": "select",
+      "default": "",
+      "options": [
+        {
+          "label": "不执行高级动作：用常用页选择（默认）",
+          "value": ""
+        },
+        {
+          "label": "只对账：看看缺哪些集（什么都不改）",
+          "value": "reconcile"
+        },
+        {
+          "label": "检查到期的订阅：只查轮到检查的",
+          "value": "run_due"
+        },
+        {
+          "label": "自检：检查并修复 TTD 详情深链补丁",
+          "value": "deeplink_guard"
+        },
+        {
+          "label": "自检：检查插件四处副本是否一致",
+          "value": "sync_guard"
+        },
+        {
+          "label": "Re0 解锁（定时计划用；手动请用常用页）",
+          "value": "re0_gate"
+        },
+        {
+          "label": "分享台账：115 分享 STRM 批次统计（定时计划用）",
+          "value": "share_ledger"
+        }
+      ],
+      "help": "默认不执行，用常用页的动作。选了高级动作会覆盖常用页选择，用完请改回「不执行」。定时计划用独立参数直达只对账/检查到期/Re0 解锁/深链自检/分享台账，不受本下拉影响、计划不用改。分享台账建议建每 10 分钟计划（action=share_ledger），自动快照清单、识别批次、日报与报警。"
+    },
+    {
+      "name": "max_items",
+      "label": "一次最多搜几集",
+      "type": "number",
+      "default": 20,
+      "min": 1,
+      "max": 500,
+      "help": "默认 20。按集计算单轮上限（1–500），超出部分留待下次继续。真实约束是整轮 900 秒超时。"
+    },
+    {
+      "name": "tmdb_ids",
+      "label": "只查这几部剧（可选）",
+      "type": "text",
+      "default": "",
+      "placeholder": "例如：281233（多个用逗号分隔，留空查全部）",
+      "help": "默认留空查全部。填入 TMDB 编号（支持英文/中文逗号分隔），只查这几部剧。"
+    },
+    {
+      "name": "ttd_base_url",
+      "label": "TgtoDrive 地址（只读·MP 同步）",
+      "type": "text",
+      "default": "http://127.0.0.1:12366",
+      "disabled": true,
+      "help": "由 MP 的 MpTtdLink 插件（MP-TTD联动）配置同步派生，此处只显示不能修改。"
+    },
+    {
+      "name": "ttd_token",
+      "label": "TgtoDrive 令牌（只读·MP 同步）",
+      "type": "password",
+      "default": "",
+      "readonly": true,
+      "help": "在 MP 的 MpTtdLink 插件（MP-TTD联动）配置页填写；此处默认掩码，点眼睛可查看同步令牌，不能修改。"
+    },
+    {
+      "name": "mp_base_url",
+      "label": "MoviePilot 地址（只读·MP 同步）",
+      "type": "text",
+      "default": "http://127.0.0.1:3001",
+      "disabled": true,
+      "help": "由 MP 同步派生，此处只显示不能修改。"
+    },
+    {
+      "name": "mp_token",
+      "label": "MoviePilot 令牌（只读·私有凭据）",
+      "type": "password",
+      "default": "",
+      "readonly": true,
+      "help": "默认掩码，点眼睛可查看；此处不能修改，由同步/私有凭据维护。"
+    },
+    {
+      "name": "target_provider",
+      "label": "新订阅目标网盘（只读·MP 同步）",
+      "type": "text",
+      "default": "115",
+      "disabled": true,
+      "help": "默认 115。由 MP 资源类型多选派生（目前只走 115，123/光鸭接口保留），此处只显示不能修改。"
+    },
+    {
+      "name": "max_points",
+      "label": "补搜新建订阅单条最高积分（默认 10）",
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "max": 10,
+      "help": "只用于补搜时新建订阅与搜索提示（0–10 分，默认 10），不是 Re0 解锁阈值。Re0 阈值跟随 TTD 设置「REO 频道积分阈值」（TTD 设置项原名），改这里不影响 Re0。每日总上限 100 分。"
+    },
+    {
+      "name": "sources_override",
+      "label": "限定资源源（只读·MP 同步）",
+      "type": "text",
+      "default": "",
+      "placeholder": "留空按系统设置；如：115,123,guangya",
+      "disabled": true,
+      "help": "默认留空。与 MP 资源类型统一口径同步，留空=TTD 影视发现默认源，此处只显示不能修改。"
+    },
+    {
+      "name": "re0_gate_enabled",
+      "label": "启用 Re0 解锁 gate（解锁门控，默认开）",
+      "type": "boolean",
+      "default": true,
+      "help": "默认开。Re0 频道由 gate（解锁门控）独占监控并接入 MP 统一认领账本：暂停(S)同时阻断免费与付费，免费/0 分（含积分未知默认按 0 分尝试并强制 max_points=0 硬顶）防重直转，付费仅确实缺集才解锁（跟随 MP 统一每日预算）。请不要打开 TTD 内置 Re0 监控开关，打开后会被看门狗自动关回。"
+    }
+  ]
+}
